@@ -3,7 +3,7 @@ import urllib.request
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton, QTextEdit, QProgressBar, QLabel
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QTextCursor
-from resources.texts import BLOCKER_TEXT
+from ui.cards import make_synopsis_section, make_scrollable
 from services.firewall import _run_powershell  # ✅ use your silent runner
 
 
@@ -75,22 +75,11 @@ class BlockerPage(QWidget):
         title.setStyleSheet("font-size: 18px; font-weight: bold; color: #FFD700;")
         layout.addWidget(title)
 
-        # --- Description frame (from resources/texts.py) ---
-        desc_box = QTextEdit()
-        desc_box.setReadOnly(True)
-        desc_box.setText(BLOCKER_TEXT)
-        desc_box.setStyleSheet("""
-            QTextEdit {
-                background-color: #111;
-                border: 1px solid #444;
-                color: #ccc;
-                font-family: Consolas;
-                font-size: 12px;
-                padding: 6px;
-            }
-        """)
-        desc_box.setFixedHeight(240)
-        layout.addWidget(desc_box)
+        # --- Synopsis dashboard (replaces the old plain-text description box) ---
+        self.synopsis_section = make_synopsis_section()
+        desc_area = make_scrollable(self.synopsis_section)
+        desc_area.setFixedHeight(420)
+        layout.addWidget(desc_area)
 
         self.textbox = QTextEdit()
         self.textbox.setReadOnly(True)

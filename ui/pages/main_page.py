@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
     QFrame,
 )
 
-from resources.texts import MAIN_TEXT
+from ui.cards import make_technical_note_card, make_scrollable
 
 
 class MainPage(QWidget):
@@ -39,21 +39,8 @@ class MainPage(QWidget):
         subtitle.setStyleSheet("color: orange;")
         layout.addWidget(subtitle)
 
-        desc_frame = QFrame()
-        desc_frame.setFrameShape(QFrame.StyledPanel)
-        desc_frame.setStyleSheet("QFrame{background-color:#111;border:1px solid #444;border-radius:6px;}")
-        desc_layout = QVBoxLayout(desc_frame)
-        desc_layout.setContentsMargins(10, 10, 10, 10)
-
-        self.desc_box = QTextEdit()
-        self.desc_box.setReadOnly(True)
-        self.desc_box.setPlainText(MAIN_TEXT)
-        self.desc_box.setStyleSheet(
-            "background-color:transparent; color:#ccc; font-family:Consolas; "
-            "font-size:12px; border:0px;"
-        )
-        desc_layout.addWidget(self.desc_box)
-        layout.addWidget(desc_frame, 1)
+        self.tech_note_card = make_technical_note_card()
+        layout.addWidget(make_scrollable(self.tech_note_card), 1)
 
         actions = QHBoxLayout()
         actions.setSpacing(10)
