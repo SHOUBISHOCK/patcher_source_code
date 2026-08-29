@@ -2,9 +2,10 @@ import os
 import urllib.request
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton, QTextEdit, QProgressBar, QLabel
 from PySide6.QtCore import Qt, QThread, Signal
-from PySide6.QtGui import QTextCursor
+from PySide6.QtGui import QTextCursor, QPixmap
 from ui.cards import make_synopsis_section, make_scrollable
 from services.firewall import _run_powershell  # ✅ use your silent runner
+from services.resource_path import resource_path
 
 
 class BlockerWorker(QThread):
@@ -70,9 +71,16 @@ class BlockerPage(QWidget):
         layout.setContentsMargins(14, 14, 14, 14)
         layout.setSpacing(10)
 
-        title = QLabel("Server Spam Blocker")
+        title = QLabel()
         title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet("font-size: 18px; font-weight: bold; color: #FFD700;")
+        banner_path = resource_path("assets", "blocker_banner.png")
+        title_pixmap = QPixmap(str(banner_path))
+        if not title_pixmap.isNull():
+            title_pixmap = title_pixmap.scaledToWidth(760, Qt.SmoothTransformation)
+            title.setPixmap(title_pixmap)
+        else:
+            title.setText("Server Spam Blocker")
+            title.setStyleSheet("font-size: 18px; font-weight: bold; color: #FFD700;")
         layout.addWidget(title)
 
         # --- Synopsis dashboard (replaces the old plain-text description box) ---

@@ -21,7 +21,6 @@ local_hidden = [
     'services.resource_path',
     'services.steam',
     'services.x64fix',
-    'services.doi_fastdownload',
     'services.zipops',
     'resources',
     'resources.texts',

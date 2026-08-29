@@ -9,7 +9,8 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("INS2DOI Community Patcher")
         # Main window is now a simple launcher for the remaining tool(s)
-        self.resize(900, 560)
+        self.resize(900, 900)
+        self.setMinimumSize(820, 700)
 
         # Initialize pages
         self.main_page = MainPage(

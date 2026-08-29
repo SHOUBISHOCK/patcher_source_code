@@ -1,9 +1,10 @@
 import os
 import webbrowser
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QSize
 from services.x64fix import apply_x64_fix
-from services.doi_fastdownload import apply_doi_fastdownload_fix
+from services.resource_path import resource_path
+from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -30,10 +31,17 @@ class MainPage(QWidget):
         layout.setContentsMargins(14, 14, 14, 14)
         layout.setSpacing(10)
 
-        title = QLabel("INS2DOI Community Patcher")
-        title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet("font-size: 20px; font-weight: bold; color: #FFD700;")
-        layout.addWidget(title)
+        title_banner = QLabel()
+        title_banner.setAlignment(Qt.AlignCenter)
+        banner_path = resource_path("assets", "title_banner.png")
+        title_pixmap = QPixmap(str(banner_path))
+        if not title_pixmap.isNull():
+            title_pixmap = title_pixmap.scaledToWidth(760, Qt.SmoothTransformation)
+            title_banner.setPixmap(title_pixmap)
+        else:
+            title_banner.setText("INS2DOI Community Patcher")
+            title_banner.setStyleSheet("font-size: 20px; font-weight: bold; color: #FFD700;")
+        layout.addWidget(title_banner)
 
         subtitle = QLabel("⚠️ Please run as Administrator")
         subtitle.setAlignment(Qt.AlignCenter)
@@ -41,7 +49,9 @@ class MainPage(QWidget):
         layout.addWidget(subtitle)
 
         self.tech_note_card = make_technical_note_card()
-        layout.addWidget(make_scrollable(self.tech_note_card), 1)
+        tech_note_area = make_scrollable(self.tech_note_card)
+        tech_note_area.setMinimumHeight(200)
+        layout.addWidget(tech_note_area, 1)
 
         actions = QHBoxLayout()
         actions.setSpacing(10)
@@ -69,7 +79,7 @@ class MainPage(QWidget):
         layout.addLayout(actions)
 
         self.x64_warning = make_warning_card(
-            "Close Steam completely before applying a fix below. Steam rewrites its "
+            "Close Steam completely before applying this fix. Steam rewrites its "
             "settings file when it exits, which can silently undo the change if it's "
             "still running."
         )
@@ -80,10 +90,22 @@ class MainPage(QWidget):
         self.x64_button.setStyleSheet("background-color:#2c2c2c; color:#aaffaa; height:30px;")
         layout.addWidget(self.x64_button)
 
-        self.doi_button = QPushButton("DAY OF INFAMY Fast Download 1GB Tweaked")
-        self.doi_button.clicked.connect(self.handle_doi_fix)
-        self.doi_button.setStyleSheet("background-color:#2c2c2c; color:#aaffaa; height:30px;")
-        layout.addWidget(self.doi_button)
+        self.server_browser_button = QPushButton()
+        banner_path = resource_path("assets", "server_browser_banner.png")
+        banner_pixmap = QPixmap(str(banner_path))
+        if not banner_pixmap.isNull():
+            self.server_browser_button.setIcon(QIcon(banner_pixmap))
+            self.server_browser_button.setIconSize(banner_pixmap.size())
+            self.server_browser_button.setText("")
+        else:
+            self.server_browser_button.setText("Open Server Browser")
+        self.server_browser_button.clicked.connect(self.open_server_browser)
+        self.server_browser_button.setCursor(Qt.PointingHandCursor)
+        self.server_browser_button.setStyleSheet(
+            "QPushButton { background-color:#2c2c2c; border:none; padding:6px; }"
+            "QPushButton:hover { background-color:#3a3a3a; }"
+        )
+        layout.addWidget(self.server_browser_button)
 
         self.log_output = QTextEdit()
         self.log_output.setReadOnly(True)
@@ -107,14 +129,8 @@ class MainPage(QWidget):
         else:
             self.log("\n⚠️ Operation failed.")
 
-    def handle_doi_fix(self):
-        self.log_output.clear()
-        self.log("🚀 Starting Fast Download 1GB tweak...\n")
-        success = apply_doi_fastdownload_fix(self.log)
-        if success:
-            self.log("\n🎯 Done.")
-        else:
-            self.log("\n⚠️ Operation failed.")
+    def open_server_browser(self):
+        webbrowser.open("https://sbxlife.mygamingedge.online/serverbrowser/")
 
     def close_app(self):
         os._exit(0)
