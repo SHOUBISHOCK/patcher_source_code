@@ -3,6 +3,7 @@ import webbrowser
 
 from PySide6.QtCore import Qt
 from services.x64fix import apply_x64_fix
+from services.doi_fastdownload import apply_doi_fastdownload_fix
 from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -14,7 +15,7 @@ from PySide6.QtWidgets import (
     QFrame,
 )
 
-from ui.cards import make_technical_note_card, make_scrollable
+from ui.cards import make_technical_note_card, make_scrollable, make_warning_card
 
 
 class MainPage(QWidget):
@@ -67,10 +68,22 @@ class MainPage(QWidget):
 
         layout.addLayout(actions)
 
-        self.x64_button = QPushButton("Apply X64 Fix")
+        self.x64_warning = make_warning_card(
+            "Close Steam completely before applying a fix below. Steam rewrites its "
+            "settings file when it exits, which can silently undo the change if it's "
+            "still running."
+        )
+        layout.addWidget(self.x64_warning)
+
+        self.x64_button = QPushButton("INSURGENCY x64 Fix")
         self.x64_button.clicked.connect(self.handle_x64_fix)
         self.x64_button.setStyleSheet("background-color:#2c2c2c; color:#aaffaa; height:30px;")
         layout.addWidget(self.x64_button)
+
+        self.doi_button = QPushButton("DAY OF INFAMY Fast Download 1GB Tweaked")
+        self.doi_button.clicked.connect(self.handle_doi_fix)
+        self.doi_button.setStyleSheet("background-color:#2c2c2c; color:#aaffaa; height:30px;")
+        layout.addWidget(self.doi_button)
 
         self.log_output = QTextEdit()
         self.log_output.setReadOnly(True)
@@ -89,6 +102,15 @@ class MainPage(QWidget):
         self.log_output.clear()
         self.log("🚀 Starting X64 fix...\n")
         success = apply_x64_fix(self.log)
+        if success:
+            self.log("\n🎯 Done.")
+        else:
+            self.log("\n⚠️ Operation failed.")
+
+    def handle_doi_fix(self):
+        self.log_output.clear()
+        self.log("🚀 Starting Fast Download 1GB tweak...\n")
+        success = apply_doi_fastdownload_fix(self.log)
         if success:
             self.log("\n🎯 Done.")
         else:

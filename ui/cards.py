@@ -112,6 +112,43 @@ def make_pill(text, fg=ACCENT_GREEN, border=None):
     return pill
 
 
+WARNING_BG = "#2b1f10"
+WARNING_BORDER = "#e0a13c"
+WARNING_FG = "#ffcf7a"
+
+
+def make_warning_card(text, icon="⚠"):
+    """Compact eye-catching warning banner (amber), used to flag a
+    precondition right above an action button — e.g. 'close Steam first'."""
+    card = QFrame()
+    card.setObjectName("warningCard")
+    card.setStyleSheet(f"""
+        QFrame#warningCard {{
+            background-color: {WARNING_BG};
+            border: 1px solid {WARNING_BORDER};
+            border-radius: 8px;
+        }}
+    """)
+    layout = QHBoxLayout(card)
+    layout.setContentsMargins(12, 8, 12, 8)
+    layout.setSpacing(10)
+
+    icon_label = QLabel(icon)
+    icon_label.setFixedWidth(20)
+    icon_label.setAlignment(Qt.AlignCenter)
+    icon_label.setStyleSheet(f"font-size:16px; background:transparent; color:{WARNING_FG};")
+    layout.addWidget(icon_label)
+
+    text_label = QLabel(text)
+    text_label.setWordWrap(True)
+    text_label.setStyleSheet(
+        f"color:{WARNING_FG}; font-size:12px; font-weight:bold; background:transparent;"
+    )
+    layout.addWidget(text_label, 1)
+
+    return card
+
+
 def make_technical_note_card():
     """'Technical note: 32-bit vs 64-bit' card shown on the main page,
     next to the X64 fix button."""
